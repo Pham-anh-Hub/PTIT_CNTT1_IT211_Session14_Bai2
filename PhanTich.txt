@@ -1,0 +1,32 @@
+Phần 1 - Phân tích logic:
+1. Phân tích sự khác biệt cơ bản giữa cơ chế bảo vệ CSRF dành cho ứng dụng web truyền thống (session-based)
+    và ứng dụng REST API (stateless/token-based):
+    - Đối với session-based <-> dựa trên phiên:
+        server tạo session và trình duyệt tự gửi cookie session tự động theo mọi request ngay sau khi đăng nhập,
+        do đó nếu người dùng mở một trang độc hại, trang đó có thể “mượn” cookie của người dùng để gửi request giả mạo đến hệ thống.
+        --> Do vậy, CSRF rất nguy hiểm trong ứng dụng session-based
+
+        --> Một số cách phòng thủ:
+            + CSRF token
+            + kiểm tra Origin / Referer
+            + xác thực lại với các thao tác nhạy cảm
+
+    - Với mô hình REST API: stateless / token-based server thường không lưu trạng thái đăng nhập theo session. Client phải tự gửi token, thường là trong header
+    Token này không tự động được trình duyệt đính kèm như cookie, nên một trang web lạ khó có thể lợi dụng trình duyệt để gửi token thay mặt người dùng.
+        -->  Vì thế, CSRF thường giảm rất nhiều hoặc gần như không còn là vấn đề nếu token không lưu trong cookie tự động gửi, nếu:
+            + Token không lưu trong cookie tự động gửi
+            + API chỉ nhận token qua header Authorization
+            + server không dựa vào cookie để xác thực
+
+        --> VD 1 cách phòng thủ: dùng Authorization header
+
+
+
+2. Lý do việc vô hiệu hóa CSRF một cách mù quáng (ví dụ: áp dụng cho cả ứng dụng web truyền
+    có thể dẫn đến những lỗ hổng bảo mật nghiêm trọng.
+    - Vô hiệu hóa CSRF một cách mù quáng rất nguy hiểm vì với ứng dụng web dùng session/cookie, trình duyệt sẽ tự động gửi cookie đăng nhập trong mọi request.
+    - Nếu tắt CSRF, kẻ tấn công có thể lợi dụng trình duyệt của người dùng đang đăng nhập để gửi các request giả mạo như đổi mật khẩu, chuyển tiền, xóa dữ liệu… mà server vẫn tin là hợp lệ.
+
+    --> Vì vậy:
+      Web truyền thống dùng session → nên bật CSRF.
+      REST API stateless dùng JWT qua Authorization header → thường có thể tắt CSRF.
